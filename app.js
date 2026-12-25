@@ -6,15 +6,17 @@ const types = {
   income: ['Ahorro inicial','Sueldo','Trabajo extra','Ventas','Regalo','Otros'],
   expense: ['Comida','Transporte','Vivienda','Compras','Salud','Ocio','Servicios','Otros']
 };
-const descriptions = {
-  frente:'Vista frontal del Renault Logan negro', trasera:'Vista trasera del Renault Logan negro',
-  lateral:'Lateral del Renault Logan 2011', interior:'Interior del Renault Logan',
-  colombia:'Renault Logan 2011 en Girón, Colombia'
-};
-const preset = name => ({name,src:'assets/'+name+'.jpg'});
+// Las versiones anteriores incluían fotos de muestra y un vehículo fijo.
+function adapt(data){
+  if(data.schema===2)return data;
+  const title=data.title==='Mi primer carro'?'Mi meta':data.title;
+  const subtitle=data.model==='Renault Logan · 2011'?'':data.model;
+  const photos=data.photos.filter(p=>!['frente','trasera','lateral','interior','colombia'].includes(p.name));
+  return {schema:2,title,subtitle,photos,entries:data.entries,goal:data.goal,theme:data.theme};
+}
 const media = matchMedia('(prefers-color-scheme:dark)');
 const reduced = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-let state = {title:'Mi primer carro', model:'Renault Logan · 2011', goal:600000, theme:'light', entries:[], photos:albumInicial.map(preset)};
+let state = {schema:2, title:'Mi meta', subtitle:'', goal:600000, theme:'light', entries:[], photos:[]};
 let db, revision=0, busy=false, current='home', photoIndex=0, period='week', offset=0, filter='all';
 const pad = n => String(n).padStart(2,'0');
 const iso = d => [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-');
@@ -40,7 +42,7 @@ const check = ok=>{if(!ok)throw Error('Formato de copia no válido.')};
 const validText=(s,max)=>typeof s==='string'&&s.length<=max&&s.trim().length>0;
 const validAmount=n=>Number.isSafeInteger(n)&&n>0&&n<1e11;
 function validate(data){
-  check(validText(data.title,45)&&validText(data.model,54)&&validAmount(data.goal));
+  check(validText(data.title,45)&&typeof data.subtitle==='string'&&data.subtitle.length<=54&&validAmount(data.goal));
   check(['auto','light','dark'].includes(data.theme)&&Array.isArray(data.entries)&&Array.isArray(data.photos));
   const ids=new Set();
   for(const e of data.entries){
@@ -52,8 +54,7 @@ function validate(data){
   const {income,expense}=totals(data.entries);
   check(Number.isSafeInteger(income)&&Number.isSafeInteger(expense));
   for(const p of data.photos){
-    check(typeof p.name==='string'&&typeof p.src==='string'&&(Object.hasOwn(descriptions,p.name)||p.name==='personal'));
-    check((albumInicial.includes(p.name)&&p.src===preset(p.name).src)||/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(p.src));
+    check(p.name==='personal'&&typeof p.src==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(p.src));
   }
 }
 function openDB(){
@@ -71,7 +72,7 @@ async function read(){
     req.onerror=()=>reject(req.error);
   });
   if(saved&&saved.revision!==revision){
-    validate(saved.state); state=saved.state; revision=saved.revision;return true;
+    const next=adapt(saved.state);validate(next);state=next; revision=saved.revision;return true;
   }
   return false;
 }
@@ -130,7 +131,9 @@ let frame;
 function render(old){
   theme();
   $('#title').textContent=state.title;
-  $('#model').textContent=state.model;
+  $('#model').textContent=state.subtitle||'Ahorro acumulado';
+  $('#rename').ariaLabel='Editar meta, '+state.title;
+  document.title='logan. · '+state.title;
   $('#objective').textContent='de '+cash(state.goal);
   const {income,expense,net}=totals(state.entries);
   $('#income').textContent=cash(income);$('#expense').textContent=cash(expense);
@@ -139,7 +142,7 @@ function render(old){
   $('#distance').textContent=net>=state.goal?'100% · ¡Llegaste a tu meta!':Math.floor(progress+1e-10)+'% · '+cash(state.goal-net)+' restantes';
   $('#goalText').textContent=state.title;
   const caption=document.createElement('small');
-  caption.textContent=state.model+' · '+cash(state.goal);$('#goalText').append(caption);
+  caption.textContent=[state.subtitle,cash(state.goal)].filter(Boolean).join(' · ');$('#goalText').append(caption);
   cancelAnimationFrame(frame);
   const start=performance.now(),duration=old&&!reduced()?920:0;
   function draw(now){
@@ -239,18 +242,18 @@ function movement(entry){
   };
 }
 $('#new').onclick=$('#addEntry').onclick=()=>movement();
-$('#editGoal').onclick=()=>{
-  sheet('Mi meta',`<form id="form"><label>Nombre<input name="title" required maxlength="45"></label>
-    <label>Vehículo<input name="model" required maxlength="54"></label>
-    <label>Meta ($)<input name="amount" required inputmode="decimal" maxlength="15"></label>
+$('#rename').onclick=$('#editGoal').onclick=()=>{
+  sheet('Editar meta',`<form id="form"><label>Nombre de la meta<input name="title" placeholder="Ej. Viaje a la playa" required maxlength="45"></label>
+    <label>Descripción (opcional)<input name="subtitle" placeholder="Ej. Vacaciones de diciembre" maxlength="54"></label>
+    <label>Cantidad objetivo ($)<input name="amount" required inputmode="decimal" maxlength="15"></label>
     <div role="alert" class="error"></div><button class="primary">Guardar cambios</button></form>`);
   const f=$('#form'), fields=f.elements;
-  fields.title.value=state.title;fields.model.value=state.model;fields.amount.value=inputAmount(state.goal);
+  fields.title.value=state.title;fields.subtitle.value=state.subtitle;fields.amount.value=inputAmount(state.goal);
   f.onsubmit=async ev=>{
     ev.preventDefault();
-    const title=fields.title.value.trim(),model=fields.model.value.trim(),goal=cents(fields.amount.value);
-    if(!title||!model||!goal){$('.error').textContent='Completa el nombre, el vehículo y una meta mayor que cero.';return}
-    await saveMoney({...state,title,model,goal});
+    const title=fields.title.value.trim(),subtitle=fields.subtitle.value.trim(),goal=cents(fields.amount.value);
+    if(!title||!goal){$('.error').textContent='Escribe un nombre y una cantidad mayor que cero.';return}
+    await saveMoney({...state,title,subtitle,goal});
   };
 };
 function activity(){
@@ -298,7 +301,7 @@ $('#forward').onclick=()=>{if(offset<0)offset++;activity()};
 $('#now').onclick=()=>{offset=0;activity()};
 
 const strip=$('.gallery'),viewer=$('#viewer');
-function caption(photo){return descriptions[photo.name]||'Foto de mi álbum'}
+function caption(){return 'Foto de mi meta'}
 function counter(){
   const count=state.photos.length;
   $('#counter').textContent=count?(photoIndex+1)+' de '+count:'';
@@ -323,13 +326,16 @@ strip.onscroll=()=>{
 };
 function gallery(){
   strip.replaceChildren();
+  $('.album .row').hidden=!state.photos.length;
+  $('.pager').hidden=state.photos.length<2;
+  strip.classList.toggle('single',state.photos.length<=1);
   if(!state.photos.length){
-    strip.innerHTML='<button class="photo">Añade una foto de tu carro</button>';
+    strip.innerHTML='<button class="photo upload"><span class="photoIcon">'+icons('photo')+icons('plus')+'</span><strong>Añadir una foto</strong><span>Elige una imagen para tu meta</span></button>';
     strip.firstChild.onclick=()=>$('#photos').click();
   }
   state.photos.forEach((p,i)=>{
     const slide=document.createElement('button'),img=new Image();
-    slide.className='photo'+(p.name==='frente'?' front':p.name==='trasera'?' back':'');
+    slide.className='photo';
     slide.ariaLabel='Ampliar foto '+(i+1)+', '+caption(p);
     img.src=p.src;img.alt=caption(p);img.draggable=false;
     slide.append(img);slide.onclick=()=>displayPhoto(i);strip.append(slide);
@@ -346,6 +352,8 @@ function displayPhoto(i){
   $('.zoom img').src=state.photos[photoIndex].src;
   $('.zoom img').alt=caption(state.photos[photoIndex]);
   $('#position').textContent=$('#counter').textContent;
+  $('#prevPhoto').style.visibility=$('#nextPhoto').style.visibility=state.photos.length<2?'hidden':'visible';
+  $('#position').hidden=state.photos.length<2;
   $('#prevPhoto').disabled=photoIndex===0;
   $('#nextPhoto').disabled=photoIndex===state.photos.length-1;
   if(!viewer.open)viewer.showModal();zoom(false);
@@ -395,18 +403,22 @@ $('#photos').onchange=async e=>{
   if(extra.length<files.length)message('Alguna imagen no se pudo abrir. Prueba con JPEG o PNG.');
 };
 
-async function portable(p){
-  if(p.src.startsWith('data:'))return p;
-  if(location.protocol==='file:')return p;
-  const image=new Image();image.src=p.src;await image.decode();
-  const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
-  canvas.getContext('2d').drawImage(image,0,0);
-  return {name:p.name,src:canvas.toDataURL('image/jpeg',.94)};
-}
+$('#replacePhoto').onclick=()=>$('#replacement').click();
+$('#replacement').onchange=async e=>{
+  const file=e.target.files[0],index=photoIndex,previous=state.photos[index];
+  e.target.value='';
+  if(!file)return;
+  try{
+    const photo=await encodePhoto(file);
+    if(state.photos[index]!==previous)return;
+    const photos=state.photos.slice();photos[index]=photo;
+    if(await commit({...state,photos})){gallery();displayPhoto(index)}
+  }catch{message('No se pudo abrir la foto. Prueba con JPEG o PNG.')}
+};
 $('#export').onclick=async()=>{
   const snapshot=state;
   try{
-    const copy={...snapshot,photos:await Promise.all(snapshot.photos.map(portable))};
+    const copy=snapshot;
     const blob=new Blob([JSON.stringify({format:'logan-1',data:copy})],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='logan-'+iso(new Date())+'.json';
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
@@ -419,10 +431,10 @@ $('#backup').onchange=async e=>{
     const {format,data}=JSON.parse(await file.text());
     const album=format==='logan-album-1';
     check(album||format==='logan-1');
-    const next=album?{...state,photos:[...data.photos,...state.photos.filter(p=>p.name==='personal')]}:data;
+    const next=album?{...state,photos:[...data.photos.map(p=>({name:'personal',src:p.src})),...state.photos]}:adapt(data);
     validate(next);
     for(const p of next.photos){const img=new Image();img.src=p.src;await img.decode()}
-    const ok=album?await ask('¿Cargar el álbum?', 'Cambia las fotos de muestra y conserva tus fotos personales, movimientos y ajustes.', 'Cargar álbum'):
+    const ok=album?await ask('¿Cargar el álbum?', 'Añade las imágenes del archivo a tus fotos actuales. Tus movimientos y ajustes se conservarán.', 'Cargar álbum'):
       await ask('¿Restaurar la copia?', 'Se reemplazarán tus datos actuales por '+next.entries.length+' movimientos, '+next.photos.length+' fotos y los ajustes de la copia.', 'Restaurar');
     if(ok&&await commit(next)){
       photoIndex=0;offset=0;filter='all';$('#category').value='';$('#scope').value='all';
@@ -431,7 +443,7 @@ $('#backup').onchange=async e=>{
   }catch{message('Archivo inválido o incompleto. Se conservaron tus datos.')}
 };
 $('#install').onclick=()=>sheet('Instalar en iPhone','<p>Abre la dirección HTTPS de logan. en Safari y toca Compartir.</p><p>Elige <b>Añadir a pantalla de inicio</b>, activa «Abrir como app web» si aparece y toca Añadir.</p><p>Abre la app una vez con conexión. Si empezaste en Safari, exporta una copia y restáurala en el icono instalado.</p>');
-$('#sources').onclick=()=>sheet('Fotos y créditos',`<p>Frontal, trasera e interior del Logan Fase 2, en <a href="https://www.elcarrocolombiano.com/clasicos/renault-logan-15-anos-recorriendo-caminos-con-los-colombianos/" target="_blank" rel="noopener">El Carro Colombiano</a>. Lateral del modelo 2011 por eliminator en <a href="https://www.curbsideclassic.com/cars-of-a-lifetime/coal-2011-renault-logan-expression-1-6l-the-crisis-car/" target="_blank" rel="noopener">Curbside Classic</a>. Sin licencia abierta confirmada.</p><p>Foto de Girón por Fabian Estevez Guevara, <a href="https://commons.wikimedia.org/wiki/File:14032011031-001.jpg" target="_blank" rel="noopener">Wikimedia Commons, CC0</a>.</p><p>Tipografías DM Sans y Fraunces bajo licencia SIL Open Font License.</p>`);
+$('#sources').onclick=()=>sheet('Privacidad y créditos','<p>Tus fotos y movimientos se guardan en este dispositivo. Al exportar una copia también se incluyen las fotos. Guarda ese archivo en un lugar privado.</p><p>DM Sans y Fraunces se distribuyen bajo la licencia SIL Open Font License.</p>');
 async function start(){
   render();gallery();
   try{

@@ -1,9 +1,8 @@
-importScripts('./album.js');
 const prefix='logan-'+self.registration.scope+'-';
-const version=prefix+'v1';
-const files=['./','./index.html','./style.css','./app.js','./album.js','./manifest.webmanifest',
-  ...['dm.ttf','fra.ttf','amanecer.svg','atardecer.svg','apple-touch-icon.png','icon-192.png','icon-512.png',...albumInicial.map(n=>n+'.jpg')].map(s=>'./assets/'+s)];
-self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(c=>c.addAll(files)).then(()=>self.skipWaiting())));
+const version=prefix+'v2';
+const files=['./','./index.html','./style.css','./app.js','./manifest.webmanifest',
+  ...['dm.ttf','fra.ttf','apple-touch-icon.png','icon-192.png','icon-512.png'].map(s=>'./assets/'+s)];
+self.addEventListener('install',event=>event.waitUntil(caches.open(version).then(c=>c.addAll(files.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const k of await caches.keys())if(k.startsWith(prefix)&&k!==version)await caches.delete(k);
   await self.clients.claim();
