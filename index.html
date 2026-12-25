@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F8F5F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="logan.">
+<title>logan. · Mi primer carro</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="album.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<clipPath id="front" clipPathUnits="objectBoundingBox"><path transform="scale(.000909091 .001315789)" d="M51 489L57 436 65 430Q69 398 86 378Q114 354 254 310L271 301Q277 282 304 276Q400 199 428 186Q490 153 753 150Q851 147 890 165Q911 174 987 251Q997 258 1027 266Q1035 274 1045 348Q1055 371 1042 420L1044 433 1024 457Q1026 550 987 554Q926 560 913 490L609 545Q602 645 531 646Q468 649 447 573L260 570Q235 619 167 609Q130 604 117 561Q63 555 60 547Z"/></clipPath>
+<clipPath id="back" clipPathUnits="objectBoundingBox"><path transform="scale(.000909091 .001315789)" d="M42 431L53 395 60 293Q61 276 157 264Q272 177 292 169Q406 130 634 134Q781 134 837 188Q893 234 935 297L937 266Q983 265 976 300L969 303Q1047 339 1051 368Q1071 435 1055 482Q1048 558 1013 558Q965 560 946 513L657 551Q636 650 578 646Q505 650 487 565L284 555Q252 620 192 610Q145 608 129 541L96 547 56 514Z"/></clipPath>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2M4.2 19.8l2.2-2.2M17.6 6.4l2.2-2.2"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9.3 9.3 0 0 1 10 3 9.4 9.4 0 1 0 21 14Z"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5.7"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+<symbol id="stats" viewBox="0 0 24 24"><path d="M5 20v-6m7 6V8m7 12V3" stroke-width="3.4"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 1.9.8 2.2-1.4 2.7 3-1.3 2 .7 1.8L23 11v3l-2.5.6-.8 1.9 1.3 2-2.8 2.6-2.1-1.3-1.7.7L14 23h-4l-.6-2.5-1.9-.8-2 1.3-2.8-2.8L4 16l-.7-1.7L1 14v-4l2.5-.6.8-1.9-1.3-2L5.8 3l2 1.3 1.7-.6Z" transform="translate(.8 .5) scale(.93)"/><circle cx="12" cy="12" r="3.7"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="delete" viewBox="0 0 24 24"><path d="M3 6h18m-15 0 1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="load" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></symbol>
+<symbol id="photo" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="8" cy="9" r="2"/><path d="m5 20 9-9 7 7"/></symbol>
+</defs></svg>
+<div class="app">
+<header><div class="logo">logan<span>.</span></div><button id="toggle" class="circle" aria-label="Cambiar tema"><svg><use href="#sun"/></svg></button></header>
+<main>
+<section id="home" class="page">
+<div class="goal">
+<h1 id="title"></h1>
+<div id="model"></div>
+<div class="money" id="money"><span id="whole">$0</span><sup id="fraction">,00</sup></div>
+<div id="objective"></div>
+<div class="road">
+<svg class="flag" viewBox="0 0 21 32" aria-hidden="true"><path fill="var(--accent)" stroke="none" d="M2 1 20 9Q21 10 20 11L2 19Z"/><path d="M2 1v30"/></svg>
+<div class="track" role="progressbar" aria-label="Ahorro para el carro" aria-valuemin="0" aria-valuemax="100"><div id="fill"></div></div>
+<svg class="car" viewBox="0 0 88 40" aria-hidden="true">
+<path d="M3 19 15 7Q18 4 25 4H44Q52 4 56 7L69 17 79 20Q85 22 85 27V31Q85 33 81 33H6Q2 33 2 29Z" fill="#121212" stroke="var(--car-stroke)" stroke-width="1.7"/>
+<path d="M14 16 21 8Q22 7 26 7H36L37 16ZM40 7H47Q52 7 55 10L63 16H41Z" stroke="none" fill="#d7cfc5"/>
+<path d="m3 20 1-1v6H3z" stroke="var(--accent)" fill="var(--accent)"/><path d="m80 22 4 3h-4z" stroke="#f8f5f0" fill="#f8f5f0"/>
+<path d="M26 29h33" stroke="#333"/><g fill="#b3aaa1" stroke="#111" stroke-width="4"><circle cx="18" cy="32" r="6"/><circle cx="70" cy="32" r="6"/></g>
+</svg>
+</div>
+<div id="distance"></div>
+</div>
+<div class="album">
+<div class="row"><h2>Mi álbum</h2><button class="circle" id="addPhoto" aria-label="Añadir fotos"><svg><use href="#plus"/></svg></button></div>
+<div class="gallery" aria-label="Fotos de mi carro" role="region"></div>
+<div class="pager"><span id="counter"></span><div id="dots"></div></div>
+</div>
+<div class="summary">
+<div class="row">Ingresos <span id="income"></span></div>
+<div class="row">Gastos <span id="expense"></span></div>
+</div>
+<button class="primary" id="new"><svg><use href="#plus"/></svg>Nuevo movimiento</button>
+</section>
+<section id="activity" class="page" hidden>
+<div class="row"><h1>Actividad</h1><button id="addEntry" class="circle" aria-label="Nuevo movimiento"><svg><use href="#plus"/></svg></button></div>
+<div id="period" class="seg"><button data-period="week">Semana</button><button data-period="month">Mes</button></div>
+<div class="row range"><button aria-label="Período anterior" id="previous"><svg class="reverse"><use href="#next"/></svg></button><button id="now" aria-label="Volver al período actual"></button><button aria-label="Período siguiente" id="forward"><svg><use href="#next"/></svg></button></div>
+<div class="statbox"><div class="muted" id="netLabel"></div><div id="net"></div><div id="chart"></div>
+<div class="row legend"><div>Ingresos<strong id="periodIn"></strong></div><div>Gastos<strong id="periodOut"></strong></div></div></div>
+<h2>Historial</h2>
+<div class="filters"><select id="scope" aria-label="Fechas del historial"><option value="all">Todo el historial</option><option value="range">Este período</option></select><select id="category" aria-label="Filtrar por categoría"></select></div>
+<div class="seg" id="filter"><button data-type="all">Todos</button><button data-type="income">Ingresos</button><button data-type="expense">Gastos</button></div>
+<div id="list"></div>
+</section>
+<section id="settings" class="page" hidden>
+<h1>Ajustes</h1>
+<h2>Mi meta</h2>
+<button class="setting" id="editGoal"><svg><use href="#target"/></svg><span id="goalText"></span><svg><use href="#next"/></svg></button>
+<h2>Apariencia</h2>
+<div id="theme" class="seg"><button data-theme="light">Claro</button><button data-theme="dark">Oscuro</button><button data-theme="auto">Sistema</button></div>
+<h2>Copias de seguridad</h2>
+<button class="setting" id="export"><svg><use href="#save"/></svg>Exportar copia<svg><use href="#next"/></svg></button>
+<button class="setting" id="import"><svg><use href="#load"/></svg>Importar archivo<svg><use href="#next"/></svg></button>
+<p>Tu información se guarda en este dispositivo. Guarda una copia antes de cambiar de teléfono o borrar los datos del navegador.</p>
+<h2>Aplicación</h2>
+<button class="setting" id="install"><svg><use href="#load"/></svg>Instalar en iPhone<svg><use href="#next"/></svg></button>
+<button class="setting" id="sources"><svg><use href="#photo"/></svg>Fotos y créditos<svg><use href="#next"/></svg></button>
+</section>
+</main>
+<nav aria-label="Principal">
+<button data-page="home" aria-current="page"><svg><use href="#target"/></svg>Inicio</button>
+<button data-page="activity"><svg><use href="#stats"/></svg>Actividad</button>
+<button data-page="settings"><svg><use href="#gear"/></svg>Ajustes</button>
+</nav>
+</div>
+<input type="file" hidden id="photos" accept="image/*" multiple>
+<input type="file" hidden id="backup" accept=".json,application/json">
+<dialog id="sheet" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button aria-label="Cerrar" class="dismiss"><svg><use href="#close"/></svg></button></div><div id="content"></div></dialog>
+<dialog id="viewer" aria-label="Foto ampliada"><div class="row"><button id="erase" aria-label="Eliminar foto"><svg><use href="#delete"/></svg></button><span id="position"></span><button class="dismiss" aria-label="Cerrar"><svg><use href="#close"/></svg></button></div><div class="zoom"><img alt=""></div>
+<div class="row controls"><button aria-label="Foto anterior" id="prevPhoto"><svg class="reverse"><use href="#next"/></svg></button><button id="magnify">Ampliar</button><button aria-label="Foto siguiente" id="nextPhoto"><svg><use href="#next"/></svg></button></div></dialog>
+<dialog id="confirm" aria-labelledby="question"><h2 id="question"></h2><p id="explain"></p><button class="primary" id="accept"></button><button class="cancel dismiss">Cancelar</button></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>
